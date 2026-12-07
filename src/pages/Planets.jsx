@@ -25,6 +25,7 @@ export function Planets() {
         const matchesSearch =
           !query ||
           planet.name.toLowerCase().includes(query) ||
+          planet.tagline.toLowerCase().includes(query) ||
           planet.summary.toLowerCase().includes(query);
         const matchesType = selectedType === 'All' || planet.type === selectedType;
         return matchesSearch && matchesType;
@@ -182,6 +183,7 @@ export function Planets() {
             <ArrowUpDown size={16} style={{ color: 'var(--text-muted)' }} />
             <select
               value={sortBy}
+              aria-label="Sort planets by"
               onChange={(e) => setSortBy(e.target.value)}
               style={{
                 background: 'var(--bg-secondary)',

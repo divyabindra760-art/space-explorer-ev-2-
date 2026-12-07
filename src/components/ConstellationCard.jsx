@@ -1,21 +1,25 @@
+import { memo, useCallback } from 'react';
 import { Heart } from 'lucide-react';
 import { useFavorites } from '../context/FavoritesContext';
 
 /**
  * Constellation Card Component
- * Demonstrates SVG rendering, prop rendering, Context API favorite toggle, and layout styling.
+ * Memoized with React.memo to avoid re-renders when parent modal state toggles.
  */
-export function ConstellationCard({ constellation, onSelect }) {
+export const ConstellationCard = memo(function ConstellationCard({ constellation, onSelect }) {
   const { isFavorite: checkFavorite, toggleFavorite: triggerToggleFavorite } = useFavorites();
   const isFavorite = checkFavorite(constellation.id, 'constellation');
 
-  const handleToggleFavorite = (e) => {
-    e.stopPropagation();
-    triggerToggleFavorite({ ...constellation, type: 'constellation' });
-  };
+  const handleToggleFavorite = useCallback(
+    (e) => {
+      e.stopPropagation();
+      triggerToggleFavorite({ ...constellation, type: 'constellation' });
+    },
+    [constellation, triggerToggleFavorite]
+  );
 
   return (
-    <div
+    <article
       className="glass-card"
       style={{ display: 'flex', flexDirection: 'column', gap: '1rem', cursor: 'pointer', position: 'relative' }}
       onClick={() => onSelect(constellation)}
@@ -36,7 +40,7 @@ export function ConstellationCard({ constellation, onSelect }) {
         }}
       >
         {/* SVG Decorative Constellation Nodes */}
-        <svg width="100%" height="100%" viewBox="0 0 200 120" style={{ position: 'absolute', inset: 0 }}>
+        <svg width="100%" height="100%" viewBox="0 0 200 120" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
           <circle cx="40" cy="30" r="3" fill="var(--accent-cyan)" />
           <circle cx="90" cy="45" r="4" fill="#ffffff" />
           <circle cx="150" cy="25" r="3" fill="var(--accent-violet)" />
@@ -57,6 +61,7 @@ export function ConstellationCard({ constellation, onSelect }) {
         <button
           onClick={handleToggleFavorite}
           aria-label={`Favorite constellation ${constellation.name}`}
+          aria-pressed={isFavorite}
           style={{
             position: 'absolute',
             top: '8px',
@@ -123,6 +128,6 @@ export function ConstellationCard({ constellation, onSelect }) {
           <strong>Season:</strong> {constellation.bestSeason}
         </span>
       </div>
-    </div>
+    </article>
   );
-}
+});

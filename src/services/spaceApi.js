@@ -1,14 +1,10 @@
 /**
  * Space API Service Layer
  * Demonstrates ES6 async/await, Fetch API with AbortSignal cancellation,
- * modular architecture, network error recovery, and simulated fallback telemetry.
+ * environment-configured endpoints, network error recovery, and simulated fallback telemetry.
  */
 
-// Live ISS Tracking API endpoint (Free, no API key required)
-const ISS_API_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
-
-// NASA APOD API endpoint (Using DEMO_KEY)
-const NASA_APOD_URL = 'https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY';
+import { ENV } from '../config/env';
 
 // Curated high-resolution space photography fallback dataset for APOD
 export const APOD_FALLBACKS = [
@@ -48,7 +44,7 @@ export const APOD_FALLBACKS = [
 export async function fetchISSPosition(signal) {
   try {
     const fetchOptions = signal && typeof signal === 'object' && 'aborted' in signal ? { signal } : {};
-    const response = await fetch(ISS_API_URL, fetchOptions);
+    const response = await fetch(ENV.ISS_API_URL, fetchOptions);
     if (!response.ok) {
       throw new Error(`ISS API network error: ${response.status}`);
     }
@@ -102,9 +98,9 @@ export async function fetchNASA_APOD(dateOrSignal = null, optionalSignal = null)
   }
 
   try {
-    let url = NASA_APOD_URL;
+    let url = `${ENV.NASA_APOD_URL}?api_key=${encodeURIComponent(ENV.NASA_API_KEY)}`;
     if (dateString) {
-      url += `&date=${dateString}`;
+      url += `&date=${encodeURIComponent(dateString)}`;
     }
     const fetchOptions = signal && typeof signal === 'object' && 'aborted' in signal ? { signal } : {};
     const response = await fetch(url, fetchOptions);

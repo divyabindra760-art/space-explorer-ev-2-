@@ -1,4 +1,4 @@
-import { createContext, useContext, useCallback } from 'react';
+import { createContext, useContext, useCallback, useMemo } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useToast } from './ToastContext';
 
@@ -13,7 +13,7 @@ const STORAGE_KEY = 'celestial_favorites';
  * - Persistent global state using custom useLocalStorage hook
  * - Elimination of prop drilling and synchronization across Solar System, Details, Constellations, and APOD
  * - Immutable array manipulation for additions and removals
- * - Integrated toast notification feedback
+ * - Memoized context value and callbacks to avoid unnecessary consumer re-renders
  */
 export function FavoritesProvider({ children }) {
   const [favorites, setFavorites] = useLocalStorage(STORAGE_KEY, []);
@@ -88,15 +88,18 @@ export function FavoritesProvider({ children }) {
 
   const favoritesCount = favorites ? favorites.length : 0;
 
-  const value = {
-    favorites: favorites || [],
-    favoritesCount,
-    isFavorite,
-    addFavorite,
-    removeFavorite,
-    toggleFavorite,
-    clearFavorites
-  };
+  const value = useMemo(
+    () => ({
+      favorites: favorites || [],
+      favoritesCount,
+      isFavorite,
+      addFavorite,
+      removeFavorite,
+      toggleFavorite,
+      clearFavorites
+    }),
+    [favorites, favoritesCount, isFavorite, addFavorite, removeFavorite, toggleFavorite, clearFavorites]
+  );
 
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 }

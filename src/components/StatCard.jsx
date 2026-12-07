@@ -1,10 +1,17 @@
-import React from 'react';
+import React, { memo } from 'react';
 
 /**
  * Reusable Space Statistics Card Component
- * Demonstrates React props, functional components, and responsive CSS styling.
+ * Memoized with React.memo to skip re-renders when sibling metrics or unrelated state update.
  */
-export function StatCard({ label, value, subtext, icon: Icon, isLive = false, color = 'var(--accent-blue)' }) {
+export const StatCard = memo(function StatCard({
+  label,
+  value,
+  subtext,
+  icon: Icon,
+  isLive = false,
+  color = 'var(--accent-blue)'
+}) {
   return (
     <div
       className="glass-card"
@@ -23,14 +30,15 @@ export function StatCard({ label, value, subtext, icon: Icon, isLive = false, co
           width: '52px',
           height: '52px',
           borderRadius: '14px',
-          background: `rgba(255, 255, 255, 0.05)`,
-          border: `1px solid rgba(255, 255, 255, 0.1)`,
+          background: 'rgba(255, 255, 255, 0.05)',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           color: color,
           flexShrink: 0
         }}
+        aria-hidden="true"
       >
         {Icon && <Icon size={26} />}
       </div>
@@ -50,4 +58,4 @@ export function StatCard({ label, value, subtext, icon: Icon, isLive = false, co
       </div>
     </div>
   );
-}
+});

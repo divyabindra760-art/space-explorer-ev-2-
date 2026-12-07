@@ -1,19 +1,28 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
 /**
  * Reusable Platform Feature Card Component
- * Demonstrates component composition, props, hover states, and React Router integration.
+ * Memoized with React.memo because Home re-renders when live ISS altitude resolves.
  */
-export function FeatureCard({ title, description, route, image, icon: Icon, badgeText, accentColor = 'var(--accent-blue)' }) {
+export const FeatureCard = memo(function FeatureCard({
+  title,
+  description,
+  route,
+  image,
+  icon: Icon,
+  badgeText,
+  accentColor = 'var(--accent-blue)'
+}) {
   return (
-    <div className="glass-card" style={{ padding: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <article className="glass-card" style={{ padding: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       {/* Thumbnail Header Image */}
       <div style={{ position: 'relative', width: '100%', height: '180px', overflow: 'hidden' }}>
         <img
           src={image}
           alt={title}
+          loading="lazy"
           style={{
             width: '100%',
             height: '100%',
@@ -53,6 +62,7 @@ export function FeatureCard({ title, description, route, image, icon: Icon, badg
             justifyContent: 'center',
             color: accentColor
           }}
+          aria-hidden="true"
         >
           {Icon && <Icon size={22} />}
         </div>
@@ -92,6 +102,6 @@ export function FeatureCard({ title, description, route, image, icon: Icon, badg
           <ArrowRight size={16} />
         </Link>
       </div>
-    </div>
+    </article>
   );
-}
+});

@@ -41,6 +41,7 @@ export function SearchBar({ value, onChange, placeholder = "Search the cosmos...
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={placeholder}
         style={{
           width: '100%',
           padding: '0.75rem 2.5rem 0.75rem 2.5rem',

@@ -45,6 +45,11 @@ export function Navbar() {
               </NavLink>
             </li>
             <li>
+              <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={closeMobileMenu}>
+                Dashboard
+              </NavLink>
+            </li>
+            <li>
               <NavLink to="/planets" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={closeMobileMenu}>
                 Solar System
               </NavLink>

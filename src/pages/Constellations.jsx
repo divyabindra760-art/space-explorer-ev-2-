@@ -117,6 +117,7 @@ export function Constellations() {
           <span style={{ color: 'var(--text-muted)' }}>Season:</span>
           <select
             value={seasonFilter}
+            aria-label="Filter constellations by season"
             onChange={(e) => handleSeasonChange(e.target.value)}
             style={{
               background: 'var(--bg-secondary)',

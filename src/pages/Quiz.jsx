@@ -38,8 +38,8 @@ export function Quiz() {
       setIsSubmitted(false);
     } else {
       setQuizCompleted(true);
-      if (score + (selectedOption === currentQ.correctIndex ? 1 : 0) > highScore) {
-        setHighScore(score + (selectedOption === currentQ.correctIndex ? 1 : 0));
+      if (score > highScore) {
+        setHighScore(score);
       }
     }
   };

@@ -3,11 +3,13 @@ import { Orbit } from 'lucide-react';
 
 /**
  * Reusable Cosmic Loading Component
- * Demonstrates clean UI feedback during async data fetching.
+ * Demonstrates clean accessible UI feedback during async data fetching or Suspense boundaries.
  */
 export function Loader({ message = "Scanning space telemetry..." }) {
   return (
     <div
+      role="status"
+      aria-live="polite"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -18,18 +20,12 @@ export function Loader({ message = "Scanning space telemetry..." }) {
         color: 'var(--accent-cyan)'
       }}
     >
-      <div style={{ animation: 'spin 3s linear infinite' }}>
+      <div style={{ animation: 'spin 3s linear infinite' }} aria-hidden="true">
         <Orbit size={48} />
       </div>
       <p style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-secondary)' }}>
         {message}
       </p>
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
     </div>
   );
 }

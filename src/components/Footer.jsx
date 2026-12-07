@@ -33,6 +33,7 @@ export function Footer() {
           <div className="footer-column">
             <h4>Features & Logs</h4>
             <ul className="footer-links">
+              <li><Link to="/dashboard">Mission Dashboard</Link></li>
               <li><Link to="/mission-log">Observation Journal</Link></li>
               <li><Link to="/quiz">Space Quiz</Link></li>
               <li><Link to="/favorites">Saved Favorites</Link></li>
@@ -46,10 +47,10 @@ export function Footer() {
               <strong>Built with:</strong> React 19 + Vite
             </p>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
-              <strong>State:</strong> React Context API
+              <strong>Testing:</strong> Jest + React Testing Library
             </p>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              <strong>Course:</strong> FEE-II (Topics 1–72)
+              <strong>Course:</strong> FEE-II (Topics 1–90)
             </p>
           </div>
         </div>

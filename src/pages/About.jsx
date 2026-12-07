@@ -340,13 +340,6 @@ export function About() {
           </Link>
         </div>
       </section>
-
-      <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateX(-50%) translateY(0); }
-          50% { transform: translateX(-50%) translateY(-10px); }
-        }
-      `}</style>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { fetchNASA_APOD } from '../services/spaceApi';
 import { Loader } from '../components/Loader';
 import { ErrorMessage } from '../components/ErrorMessage';
@@ -22,7 +22,7 @@ export function APOD() {
   const { isFavorite: checkFavorite, toggleFavorite: triggerToggleFavorite } = useFavorites();
   const abortControllerRef = useRef(null);
 
-  const loadAPOD = async (date) => {
+  const loadAPOD = useCallback(async (date) => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
@@ -33,15 +33,19 @@ export function APOD() {
     setError(null);
     try {
       const data = await fetchNASA_APOD(date, controller.signal);
-      setApodData(data);
+      if (abortControllerRef.current === controller) {
+        setApodData(data);
+      }
     } catch (err) {
-      if (err.name !== 'AbortError') {
+      if (err.name !== 'AbortError' && abortControllerRef.current === controller) {
         setError(err.message || 'Failed to retrieve NASA Astronomy Picture of the Day');
       }
     } finally {
-      setLoading(false);
+      if (abortControllerRef.current === controller) {
+        setLoading(false);
+      }
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadAPOD(selectedDate);
@@ -50,7 +54,7 @@ export function APOD() {
         abortControllerRef.current.abort();
       }
     };
-  }, [selectedDate]);
+  }, [selectedDate, loadAPOD]);
 
   const handlePrevDay = () => {
     const d = new Date(selectedDate);
@@ -128,6 +132,7 @@ export function APOD() {
             <Calendar size={16} style={{ color: 'var(--accent-cyan)' }} />
             <input
               type="date"
+              aria-label="Select APOD date"
               max={todayStr}
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}

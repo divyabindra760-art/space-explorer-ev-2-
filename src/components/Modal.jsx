@@ -1,11 +1,13 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import { X } from 'lucide-react';
 
 /**
  * Reusable Modal Component
- * Demonstrates Portal-like modal pattern, keyboard Esc handling with useEffect, and conditional rendering.
+ * Demonstrates accessible dialog role, keyboard Esc handling with useEffect, and conditional rendering.
  */
 export function Modal({ isOpen, onClose, title, children }) {
+  const titleId = useId();
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -24,6 +26,9 @@ export function Modal({ isOpen, onClose, title, children }) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
       style={{
         position: 'fixed',
         inset: 0,
@@ -52,7 +57,7 @@ export function Modal({ isOpen, onClose, title, children }) {
       >
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.75rem' }}>
-          <h3 style={{ fontSize: '1.35rem', fontWeight: 700, fontFamily: 'var(--font-heading)' }}>{title}</h3>
+          <h3 id={titleId} style={{ fontSize: '1.35rem', fontWeight: 700, fontFamily: 'var(--font-heading)' }}>{title}</h3>
           <button onClick={onClose} aria-label="Close modal" className="icon-btn">
             <X size={18} />
           </button>

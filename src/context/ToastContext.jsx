@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useRef, useEffect } from 'react';
 
 const ToastContext = createContext(null);
 
@@ -7,13 +7,27 @@ const ToastContext = createContext(null);
  * Demonstrates:
  * - React Context API for cross-app notification state
  * - Immutable array manipulation for active toast queue
- * - Automatic timer cleanup with setTimeout
- * - Custom convenience methods (success, error, info, warning)
+ * - Automatic timer cleanup on dismiss and unmount
+ * - Memoized toast API and context value to prevent unnecessary consumer re-renders
  */
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+  const timersRef = useRef(new Map());
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((timerId) => clearTimeout(timerId));
+      timers.clear();
+    };
+  }, []);
 
   const removeToast = useCallback((id) => {
+    const timerId = timersRef.current.get(id);
+    if (timerId) {
+      clearTimeout(timerId);
+      timersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
@@ -25,25 +39,35 @@ export function ToastProvider({ children }) {
       setToasts((prev) => [...prev, newToast]);
 
       if (duration > 0) {
-        setTimeout(() => {
-          removeToast(id);
+        const timerId = setTimeout(() => {
+          timersRef.current.delete(id);
+          setToasts((prev) => prev.filter((t) => t.id !== id));
         }, duration);
+        timersRef.current.set(id, timerId);
       }
 
       return id;
     },
-    [removeToast]
+    []
   );
 
-  const toast = {
-    success: (msg, dur) => showToast(msg, 'success', dur),
-    error: (msg, dur) => showToast(msg, 'error', dur),
-    info: (msg, dur) => showToast(msg, 'info', dur),
-    warning: (msg, dur) => showToast(msg, 'warning', dur)
-  };
+  const toast = useMemo(
+    () => ({
+      success: (msg, dur) => showToast(msg, 'success', dur),
+      error: (msg, dur) => showToast(msg, 'error', dur),
+      info: (msg, dur) => showToast(msg, 'info', dur),
+      warning: (msg, dur) => showToast(msg, 'warning', dur)
+    }),
+    [showToast]
+  );
+
+  const value = useMemo(
+    () => ({ toasts, showToast, removeToast, toast }),
+    [toasts, showToast, removeToast, toast]
+  );
 
   return (
-    <ToastContext.Provider value={{ toasts, showToast, removeToast, toast }}>
+    <ToastContext.Provider value={value}>
       {children}
     </ToastContext.Provider>
   );
