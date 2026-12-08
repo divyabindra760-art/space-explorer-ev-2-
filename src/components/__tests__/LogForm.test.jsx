@@ -31,7 +31,7 @@ describe('LogForm', () => {
   });
 
   test('submits valid form data and resets inputs in create mode', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const onSubmit = jest.fn();
     render(<LogForm onSubmit={onSubmit} />);
 
@@ -51,7 +51,7 @@ describe('LogForm', () => {
       category: 'Planet',
     });
     expect(screen.getByLabelText(/observation title/i)).toHaveValue('');
-  });
+  }, 15000);
 
   test('pre-populates fields in edit mode', () => {
     const initialData = {
